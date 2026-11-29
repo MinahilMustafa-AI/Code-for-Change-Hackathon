@@ -2,6 +2,8 @@
 
 SmartHome is a smart home control system that lets a user manage the rooms and devices of a house from one place. It was built as an Object-Oriented Programming project and has two versions: a C++ console program that contains the core logic, and a web dashboard that gives the same system a visual, clickable interface.
 
+Live demo: https://minahilmustafa-ai.github.io/Code-for-Change-Hackathon/
+
 ## The Problem
 
 In most homes, lights and fans are often left on by mistake, there are many separate switches to control, and elderly people or people with limited mobility find physical switches difficult to use. There is also no single place where a person can see which devices are running at the moment.
@@ -26,7 +28,7 @@ The light, fan, AC, fridge and door lock classes all inherit from device. A room
 
 Devices are created with dynamic memory and released when the room is destroyed or when a device is removed. Each device gets a unique ID from a static counter shared by all devices.
 
-The main OOP concepts used in the project are abstraction, inheritance, polymorphism, encapsulation, constructors and destructors, dynamic memory allocation, static members, operator overloading, friend functions and the this pointer. The class diagram is included in the docs folder.
+The main OOP concepts used in the project are abstraction, inheritance, polymorphism, encapsulation, constructors and destructors, dynamic memory allocation, static members, operator overloading, friend functions and the this pointer. The class diagram is included in the repository as Diagram.drawio.png.
 
 ## Technologies Used
 
@@ -34,18 +36,18 @@ The core logic is written in C++. The web dashboard is built with HTML, CSS and 
 
 ## How to Run
 
-To use the web dashboard, download the project and open the file index.html in any web browser. No installation is needed.
+To use the web dashboard, open the live demo link above, or download the project and open the file index.html in any web browser. No installation is needed.
 
 To run the C++ version, open a terminal in the project folder and compile the code with a C++ compiler such as g++:
 
-    g++ -std=c++11 main.cpp -o smarthome
+    g++ -std=c++11 smart_home_automation.cpp -o smarthome
 
 Then run the program with ./smarthome on Linux or Mac, or smarthome.exe on Windows.
 
 ## Project Structure
 
     smart_home_automation.cpp       C++ console version
-    smarthome_gui.html              Web dashboard
+    index.html                      Web dashboard
     Diagram.drawio.png              Class diagram
     README.md                       Project description
 
