@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home Automation System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --bg4: #1f2d45;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --accent-glow: rgba(59,130,246,0.25);
+    --green: #10b981;
+    --green-glow: rgba(16,185,129,0.2);
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --purple: #8b5cf6;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --text3: #475569;
+    --border: rgba(148,163,184,0.1);
+    --border2: rgba(148,163,184,0.18);
+    --card-shadow: 0 4px 32px rgba(0,0,0,0.4);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCREENS */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ═══════════════════════════════════
+     AUTH SCREEN
+  ═══════════════════════════════════ */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .auth-container {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .auth-logo {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .auth-logo .logo-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 1rem;
+    box-shadow: 0 0 40px var(--accent-glow);
+  }
+
+  .auth-logo h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .auth-logo p {
+    font-size: 0.875rem;
+    color: var(--text2);
+    margin-top: 0.25rem;
+    font-family: var(--mono);
+  }
+
+  .auth-card {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 1.75rem;
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 0.6rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    font-family: var(--font);
+  }
+
+  .auth-tab.active {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .form-group { margin-bottom: 1.25rem; }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: var(--mono);
+  }
+
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: var(--font);
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 24px var(--accent-glow);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: var(--red);
+  }
+
+  .btn-danger:hover { background: rgba(239,68,68,0.25); }
+
+  .btn-success {
+    background: rgba(16,185,129,0.15);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: var(--green);
+  }
+
+  .btn-success:hover { background: rgba(16,185,129,0.25); }
+
+  .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.8rem; border-radius: 8px; }
+
+  .error-msg {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: var(--red);
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  .success-msg {
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.25);
+    color: var(--green);
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* ═══════════════════════════════════
+     MAIN APP SCREEN
+  ═══════════════════════════════════ */
+  #app-screen { min-height: 100vh; }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .topbar-logo .logo-dot {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .status-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--green);
+    background: var(--green-glow);
+    border: 1px solid rgba(16,185,129,0.25);
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 0.35rem 1rem 0.35rem 0.35rem;
+  }
+
+  .user-avatar {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .user-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  /* LAYOUT */
+  .app-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 1rem;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  .sidebar-section-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: var(--mono);
+    padding: 0 0.75rem;
+    margin-bottom: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .sidebar-section-title:first-child { margin-top: 0; }
+
+  .sidebar-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.7rem 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text2);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .sidebar-btn:hover { background: var(--bg3); color: var(--text); }
+
+  .sidebar-btn.active {
+    background: var(--accent-glow);
+    color: var(--accent2);
+    border: 1px solid rgba(59,130,246,0.2);
+  }
+
+  .sidebar-btn .icon { font-size: 1rem; width: 20px; text-align: center; }
+
+  .room-count {
+    margin-left: auto;
+    background: var(--bg4);
+    color: var(--text3);
+    font-size: 0.7rem;
+    font-family: var(--mono);
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+
+  .rooms-list { margin-top: 0.25rem; }
+
+  /* MAIN CONTENT */
+  .main-content { padding: 2rem; }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .page-subtitle {
+    font-size: 0.875rem;
+    color: var(--text2);
+    margin-top: 0.25rem;
+    font-family: var(--mono);
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--border2); }
+
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-family: var(--mono);
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+
+  .stat-value.blue { color: var(--accent2); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+  .stat-value.purple { color: var(--purple); }
+
+  /* ROOMS GRID */
+  .rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .room-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .room-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .room-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .room-card:hover::before { opacity: 1; }
+
+  .room-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .room-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    background: var(--bg3);
+  }
+
+  .room-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+
+  .room-device-count {
+    font-size: 0.78rem;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+
+  .device-previews {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    min-height: 28px;
+  }
+
+  .device-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    color: var(--text2);
+  }
+
+  .device-chip.on { border-color: rgba(16,185,129,0.3); color: var(--green); background: var(--green-glow); }
+
+  .device-status-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--text3);
+  }
+
+  .device-chip.on .device-status-dot { background: var(--green); }
+
+  .room-actions { display: flex; gap: 0.5rem; }
+
+  /* ADD ROOM CARD */
+  .add-room-card {
+    background: var(--bg2);
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 180px;
+  }
+
+  .add-room-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .add-room-card .add-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    transition: transform 0.2s;
+  }
+
+  .add-room-card:hover .add-icon { transform: scale(1.1); }
+
+  .add-room-card span {
+    font-size: 0.9rem;
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  /* ROOM DETAIL VIEW */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text2);
+    font-size: 0.875rem;
+    cursor: pointer;
+    padding: 0.4rem 0;
+    margin-bottom: 1.5rem;
+    background: none;
+    border: none;
+    font-family: var(--font);
+    transition: color 0.2s;
+  }
+
+  .back-btn:hover { color: var(--accent2); }
+
+  /* DEVICES TABLE */
+  .devices-section { margin-top: 1.5rem; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .devices-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .device-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .device-card.on-state {
+    border-color: rgba(16,185,129,0.25);
+    background: linear-gradient(135deg, var(--bg2), rgba(16,185,129,0.04));
+  }
+
+  .device-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .device-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    position: relative;
+  }
+
+  .device-icon-wrap.on-icon { background: rgba(16,185,129,0.12); }
+
+  .device-id-badge {
+    position: absolute;
+    top: -4px; right: -4px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    font-size: 0.6rem;
+    font-family: var(--mono);
+    color: var(--text3);
+    padding: 1px 5px;
+  }
+
+  /* TOGGLE SWITCH */
+  .toggle {
+    position: relative;
+    width: 44px; height: 24px;
+    cursor: pointer;
+  }
+
+  .toggle input { display: none; }
+
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--bg4);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .toggle input:checked ~ .toggle-track {
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 12px var(--green-glow);
+  }
+
+  .toggle-thumb {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .toggle input:checked ~ .toggle-thumb { transform: translateX(20px); }
+
+  .device-name-row { margin-bottom: 0.5rem; }
+
+  .device-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .device-type-label {
+    font-size: 0.72rem;
+    color: var(--text3);
+    font-family: var(--mono);
+    text-transform: uppercase;
+  }
+
+  .device-controls { margin-top: 0.75rem; }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .slider-label {
+    font-size: 0.75rem;
+    color: var(--text2);
+    font-family: var(--mono);
+    min-width: 55px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--bg4);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--accent-glow);
+  }
+
+  .slider-val {
+    font-size: 0.78rem;
+    font-family: var(--mono);
+    color: var(--accent2);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* DOOR LOCK */
+  .lock-btns { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+
+  .lock-btn {
+    flex: 1;
+    padding: 0.45rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-family: var(--font);
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+
+  .lock-btn.active-lock {
+    background: rgba(239,68,68,0.15);
+    border-color: rgba(239,68,68,0.35);
+    color: var(--red);
+  }
+
+  .lock-btn.active-unlock {
+    background: rgba(16,185,129,0.12);
+    border-color: rgba(16,185,129,0.3);
+    color: var(--green);
+  }
+
+  .device-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .remove-device-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .remove-device-btn:hover { color: var(--red); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    transform: translateY(16px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .modal-footer .btn { flex: 1; }
+
+  /* DEVICE TYPE GRID */
+  .device-type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .device-type-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font);
+  }
+
+  .device-type-btn:hover { border-color: var(--accent); }
+
+  .device-type-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .device-type-btn .dt-icon { font-size: 1.5rem; display: block; margin-bottom: 0.4rem; }
+
+  .device-type-btn .dt-name {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .device-type-btn.selected .dt-name { color: var(--accent2); }
+
+  /* NOTIFICATION */
+  .notification {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 9999;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+    max-width: 340px;
+  }
+
+  .notification.show { transform: translateY(0); opacity: 1; }
+  .notification.type-success { border-color: rgba(16,185,129,0.35); }
+  .notification.type-error { border-color: rgba(239,68,68,0.35); }
+
+  .notif-icon { font-size: 1.1rem; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+  }
+
+  .empty-state .es-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .app-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .topbar { padding: 0 1rem; }
+    .main-content { padding: 1rem; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from { opacity:0; transform: translateY(12px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeInUp 0.3s ease both; }
+
+  .fade-in:nth-child(1) { animation-delay: 0ms; }
+  .fade-in:nth-child(2) { animation-delay: 60ms; }
+  .fade-in:nth-child(3) { animation-delay: 120ms; }
+  .fade-in:nth-child(4) { animation-delay: 180ms; }
+  .fade-in:nth-child(5) { animation-delay: 240ms; }
+  .fade-in:nth-child(6) { animation-delay: 300ms; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     AUTH SCREEN
+══════════════════════════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="logo-icon">🏠</div>
+      <h1>SmartHome</h1>
+      <p>// automation system v2.0</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="login-form">
+        <div id="login-error" class="error-msg">⚠ Invalid username or password</div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="Enter your username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="doLogin()">Sign In →</button>
+      </div>
+
+      <!-- SIGNUP -->
+      <div id="signup-form" style="display:none">
+        <div id="signup-error" class="error-msg"></div>
+        <div id="signup-success" class="success-msg">✓ Account created! You can now sign in.</div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="signup-username" placeholder="Choose a username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Create a password">
+        </div>
+        <button class="btn btn-primary" onclick="doSignup()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     APP SCREEN
+══════════════════════════════ -->
+<div id="app-screen" class="screen">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">
+        <div class="logo-dot">🏠</div>
+        SmartHome
+      </div>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        ONLINE
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="topbar-avatar">U</div>
+        <span class="user-name" id="topbar-username">User</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section-title">Navigation</div>
+      <button class="sidebar-btn active" id="sb-dashboard" onclick="showDashboard()">
+        <span class="icon">⊞</span> Dashboard
+      </button>
+
+      <div class="sidebar-section-title">Rooms</div>
+      <div id="sidebar-rooms" class="rooms-list"></div>
+      <button class="sidebar-btn" onclick="openAddRoomModal()" style="margin-top:0.5rem;">
+        <span class="icon">＋</span> Add Room
+      </button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content" id="main-content">
+      <!-- Dashboard view injected here -->
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MODALS
+══════════════════════════════ -->
+
+<!-- Add Room Modal -->
+<div class="modal-overlay" id="modal-addroom">
+  <div class="modal">
+    <div class="modal-title">🚪 Add New Room</div>
+    <div class="form-group">
+      <label>Room Name</label>
+      <input type="text" id="input-roomname" placeholder="e.g. Living Room, Kitchen...">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-addroom')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmAddRoom()">Add Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Device Modal -->
+<div class="modal-overlay" id="modal-adddevice">
+  <div class="modal">
+    <div class="modal-title">⚡ Add Device</div>
+    <div class="device-type-grid" id="device-type-grid">
+      <div class="device-type-btn" onclick="selectDeviceType(0,this)" data-type="0">
+        <span class="dt-icon">💡</span><span class="dt-name">Light</span>
+      </div>
+      <div class="device-type-btn" onclick="selectDeviceType(1,this)" data-type="1">
+        <span class="dt-icon">🌀</span><span class="dt-name">Fan</span>
+      </div>
+      <div class="device-type-btn" onclick="selectDeviceType(2,this)" data-type="2">
+        <span class="dt-icon">❄️</span><span class="dt-name">Fridge</span>
+      </div>
+      <div class="device-type-btn" onclick="selectDeviceType(3,this)" data-type="3">
+        <span class="dt-icon">🌡️</span><span class="dt-name">AC</span>
+      </div>
+      <div class="device-type-btn" onclick="selectDeviceType(4,this)" data-type="4">
+        <span class="dt-icon">🔒</span><span class="dt-name">Door Lock</span>
+      </div>
+    </div>
+    <div id="device-type-error" class="error-msg" style="display:none">Please select a device type</div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-adddevice')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmAddDevice()">Add Device</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notification -->
+<div class="notification" id="notification">
+  <span class="notif-icon" id="notif-icon">✓</span>
+  <span id="notif-text">Action completed</span>
+</div>
+
+<script>
+// ══════════════════════════════════
+// DATA MODEL
+// ══════════════════════════════════
+const state = {
+  users: [],
+  rooms: [],
+  deviceIDCounter: 0,
+  loggedInUser: null,
+  currentRoomIndex: -1,
+  selectedDeviceType: -1
+};
+
+// Room icons
+const roomIcons = ['🛋️','🛏️','🍳','🚿','📚','🏠','🎮','🌿','🏋️','🚗'];
+const deviceTypes = [
+  { name: 'Light', icon: '💡', type: 'light' },
+  { name: 'Fan', icon: '🌀', type: 'fan' },
+  { name: 'Fridge', icon: '❄️', type: 'fridge' },
+  { name: 'AC', icon: '🌡️', type: 'ac' },
+  { name: 'Door Lock', icon: '🔒', type: 'doorlock' }
+];
+
+function createDevice(typeIdx) {
+  const dt = deviceTypes[typeIdx];
+  const d = {
+    id: ++state.deviceIDCounter,
+    name: dt.name,
+    icon: dt.icon,
+    type: dt.type,
+    status: false,
+  };
+  if (dt.type === 'light')    { d.brightness = 50; }
+  if (dt.type === 'fan')      { d.speed = 2; }
+  if (dt.type === 'ac')       { d.temperature = 24; }
+  if (dt.type === 'fridge')   { d.temperature = 4; }
+  if (dt.type === 'doorlock') { d.locked = false; }
+  return d;
+}
+
+// ══════════════════════════════════
+// AUTH
+// ══════════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='signup')));
+  document.getElementById('login-form').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('signup-form').style.display = tab === 'signup' ? '' : 'none';
+}
+
+function doSignup() {
+  const u = document.getElementById('signup-username').value.trim();
+  const p = document.getElementById('signup-password').value;
+  const err = document.getElementById('signup-error');
+  const suc = document.getElementById('signup-success');
+  err.style.display = 'none'; suc.style.display = 'none';
+  if (!u) { err.textContent = '⚠ Username cannot be empty'; err.style.display = ''; return; }
+  if (!p) { err.textContent = '⚠ Password cannot be empty'; err.style.display = ''; return; }
+  if (state.users.find(x => x.username === u)) { err.textContent = '⚠ Username already taken'; err.style.display = ''; return; }
+  if (state.users.length >= 100) { err.textContent = '⚠ Maximum users reached'; err.style.display = ''; return; }
+  state.users.push({ username: u, password: p });
+  suc.style.display = '';
+  document.getElementById('signup-username').value = '';
+  document.getElementById('signup-password').value = '';
+  showNotif('Account created successfully!', 'success');
+}
+
+function doLogin() {
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  const err = document.getElementById('login-error');
+  err.style.display = 'none';
+  const found = state.users.find(x => x.username === u && x.password === p);
+  if (!found) { err.style.display = ''; return; }
+  state.loggedInUser = found;
+  document.getElementById('topbar-username').textContent = u;
+  document.getElementById('topbar-avatar').textContent = u[0].toUpperCase();
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  showScreen('app-screen');
+  showDashboard();
+  showNotif('Welcome back, ' + u + '!', 'success');
+}
+
+function doLogout() {
+  state.loggedInUser = null;
+  state.currentRoomIndex = -1;
+  showScreen('auth-screen');
+  switchAuthTab('login');
+}
+
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showDashboard() {
+  state.currentRoomIndex = -1;
+  document.getElementById('sb-dashboard').classList.add('active');
+  updateSidebar();
+  renderDashboard();
+}
+
+function updateSidebar() {
+  const container = document.getElementById('sidebar-rooms');
+  container.innerHTML = '';
+  state.rooms.forEach((room, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'sidebar-btn' + (state.currentRoomIndex === i ? ' active' : '');
+    btn.innerHTML = `<span class="icon">${roomIcons[i % roomIcons.length]}</span> ${room.name} <span class="room-count">${room.devices.length}</span>`;
+    btn.onclick = () => openRoomDetail(i);
+    container.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════
+function renderDashboard() {
+  const totalDevices = state.rooms.reduce((s, r) => s + r.devices.length, 0);
+  const activeDevices = state.rooms.reduce((s, r) => s + r.devices.filter(d => d.status).length, 0);
+
+  let html = `
+  <div class="fade-in">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">// ${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openAddRoomModal()">+ Add Room</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card fade-in">
+        <div class="stat-label">Total Rooms</div>
+        <div class="stat-value blue">${state.rooms.length}</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-label">Total Devices</div>
+        <div class="stat-value purple">${totalDevices}</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-label">Active Now</div>
+        <div class="stat-value green">${activeDevices}</div>
+      </div>
+      <div class="stat-card fade-in">
+        <div class="stat-label">Inactive</div>
+        <div class="stat-value amber">${totalDevices - activeDevices}</div>
+      </div>
+    </div>
+
+    <div class="rooms-grid">
+  `;
+
+  state.rooms.forEach((room, i) => {
+    const onCount = room.devices.filter(d => d.status).length;
+    const previewDevices = room.devices.slice(0, 4);
+    html += `
+    <div class="room-card fade-in" onclick="openRoomDetail(${i})">
+      <div class="room-card-header">
+        <div class="room-icon">${roomIcons[i % roomIcons.length]}</div>
+        <div>
+          <div class="room-name">${room.name}</div>
+          <div class="room-device-count">${room.devices.length} device${room.devices.length !== 1 ? 's' : ''} · ${onCount} on</div>
+        </div>
+      </div>
+      <div class="device-previews">
+        ${previewDevices.map(d => `
+          <div class="device-chip ${d.status ? 'on' : ''}">
+            <div class="device-status-dot"></div>
+            ${d.icon} ${d.name}
+          </div>
+        `).join('')}
+        ${room.devices.length > 4 ? `<div class="device-chip">+${room.devices.length - 4} more</div>` : ''}
+        ${room.devices.length === 0 ? '<span style="font-size:0.8rem;color:var(--text3);">No devices yet</span>' : ''}
+      </div>
+      <div class="room-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-ghost btn-sm" onclick="openRoomDetail(${i})">Manage →</button>
+        <button class="btn btn-danger btn-sm" onclick="removeRoom(${i})">Remove</button>
+      </div>
+    </div>`;
+  });
+
+  html += `
+    <div class="add-room-card fade-in" onclick="openAddRoomModal()">
+      <div class="add-icon">＋</div>
+      <span>Add New Room</span>
+    </div>
+  </div></div>`;
+
+  if (state.rooms.length === 0) {
+    html = `
+    <div class="fade-in">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle">// Smart Home Automation System</div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card fade-in"><div class="stat-label">Total Rooms</div><div class="stat-value blue">0</div></div>
+        <div class="stat-card fade-in"><div class="stat-label">Total Devices</div><div class="stat-value purple">0</div></div>
+        <div class="stat-card fade-in"><div class="stat-label">Active Now</div><div class="stat-value green">0</div></div>
+        <div class="stat-card fade-in"><div class="stat-label">Inactive</div><div class="stat-value amber">0</div></div>
+      </div>
+      <div class="empty-state">
+        <div class="es-icon">🏠</div>
+        <p>No rooms added yet. Start by adding your first room.</p>
+        <button class="btn btn-primary" style="margin-top:1.5rem;max-width:200px" onclick="openAddRoomModal()">+ Add First Room</button>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('main-content').innerHTML = html;
+}
+
+// ══════════════════════════════════
+// ROOMS
+// ══════════════════════════════════
+function openAddRoomModal() {
+  document.getElementById('input-roomname').value = '';
+  openModal('modal-addroom');
+}
+
+function confirmAddRoom() {
+  const name = document.getElementById('input-roomname').value.trim();
+  if (!name) { showNotif('Room name cannot be empty', 'error'); return; }
+  if (state.rooms.length >= 50) { showNotif('Maximum rooms reached', 'error'); return; }
+  state.rooms.push({ name, devices: [] });
+  closeModal('modal-addroom');
+  updateSidebar();
+  renderDashboard();
+  showNotif(`Room "${name}" added!`, 'success');
+}
+
+function removeRoom(i) {
+  const name = state.rooms[i].name;
+  state.rooms.splice(i, 1);
+  if (state.currentRoomIndex === i) { state.currentRoomIndex = -1; renderDashboard(); }
+  else if (state.currentRoomIndex > i) state.currentRoomIndex--;
+  updateSidebar();
+  if (state.currentRoomIndex === -1) renderDashboard();
+  showNotif(`Room "${name}" removed`, 'success');
+}
+
+// ══════════════════════════════════
+// ROOM DETAIL
+// ══════════════════════════════════
+function openRoomDetail(i) {
+  state.currentRoomIndex = i;
+  document.getElementById('sb-dashboard').classList.remove('active');
+  updateSidebar();
+  renderRoomDetail();
+}
+
+function renderRoomDetail() {
+  const i = state.currentRoomIndex;
+  if (i < 0 || i >= state.rooms.length) { renderDashboard(); return; }
+  const room = state.rooms[i];
+  const onCount = room.devices.filter(d => d.status).length;
+
+  let devHtml = '';
+  if (room.devices.length === 0) {
+    devHtml = `<div class="empty-state"><div class="es-icon">⚡</div><p>No devices in this room yet.</p></div>`;
+  } else {
+    devHtml = `<div class="devices-grid">` + room.devices.map((d, di) => renderDeviceCard(d, di)).join('') + `</div>`;
+  }
+
+  const html = `
+  <div class="fade-in">
+    <button class="back-btn" onclick="showDashboard()">← Back to Dashboard</button>
+    <div class="page-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <span style="font-size:2rem">${roomIcons[i % roomIcons.length]}</span>
+          <div>
+            <div class="page-title">${room.name}</div>
+            <div class="page-subtitle">// ${room.devices.length} device${room.devices.length !== 1 ? 's' : ''} · ${onCount} active</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openAddDeviceModal()">+ Add Device</button>
+    </div>
+
+    <div class="devices-section">
+      <div class="section-header">
+        <div class="section-title">⚡ Devices</div>
+      </div>
+      ${devHtml}
+    </div>
+  </div>`;
+
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function renderDeviceCard(d, di) {
+  const statusClass = d.status ? 'on-state' : '';
+  const iconClass = d.status ? 'on-icon' : '';
+  let controls = '';
+
+  if (d.type === 'light') {
+    controls = `
+    <div class="device-controls">
+      <div class="slider-wrap">
+        <span class="slider-label">Brightness</span>
+        <input type="range" min="0" max="100" value="${d.brightness}"
+          oninput="setDeviceProp(${di},'brightness',this.value,this.nextElementSibling)"
+          ${!d.status ? 'disabled' : ''}>
+        <span class="slider-val">${d.brightness}%</span>
+      </div>
+    </div>`;
+  } else if (d.type === 'fan') {
+    controls = `
+    <div class="device-controls">
+      <div class="slider-wrap">
+        <span class="slider-label">Speed</span>
+        <input type="range" min="1" max="5" step="1" value="${d.speed}"
+          oninput="setDeviceProp(${di},'speed',this.value,this.nextElementSibling)"
+          ${!d.status ? 'disabled' : ''}>
+        <span class="slider-val">${d.speed}/5</span>
+      </div>
+    </div>`;
+  } else if (d.type === 'ac') {
+    controls = `
+    <div class="device-controls">
+      <div class="slider-wrap">
+        <span class="slider-label">Temp</span>
+        <input type="range" min="16" max="30" step="0.5" value="${d.temperature}"
+          oninput="setDeviceProp(${di},'temperature',this.value,this.nextElementSibling)"
+          ${!d.status ? 'disabled' : ''}>
+        <span class="slider-val">${d.temperature}°C</span>
+      </div>
+    </div>`;
+  } else if (d.type === 'fridge') {
+    controls = `
+    <div class="device-controls">
+      <div class="slider-wrap">
+        <span class="slider-label">Temp</span>
+        <input type="range" min="-6" max="10" step="0.5" value="${d.temperature}"
+          oninput="setDeviceProp(${di},'temperature',this.value,this.nextElementSibling)"
+          ${!d.status ? 'disabled' : ''}>
+        <span class="slider-val">${d.temperature}°C</span>
+      </div>
+    </div>`;
+  } else if (d.type === 'doorlock') {
+    controls = `
+    <div class="device-controls">
+      <div class="lock-btns">
+        <button class="lock-btn ${d.locked ? 'active-lock' : ''}" onclick="setLock(${di}, true)">🔒 Lock</button>
+        <button class="lock-btn ${!d.locked ? 'active-unlock' : ''}" onclick="setLock(${di}, false)">🔓 Unlock</button>
+      </div>
+    </div>`;
+  }
+
+  return `
+  <div class="device-card ${statusClass} fade-in" id="dc-${di}">
+    <div class="device-card-header">
+      <div class="device-icon-wrap ${iconClass}">
+        ${d.icon}
+        <span class="device-id-badge">#${d.id}</span>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" ${d.status ? 'checked' : ''} onchange="toggleDevice(${di})">
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+    <div class="device-name-row">
+      <div class="device-name">${d.name}</div>
+      <div class="device-type-label">${d.type.toUpperCase()}</div>
+    </div>
+    ${controls}
+    <div class="device-footer">
+      <button class="remove-device-btn" onclick="removeDevice(${di})">✕ Remove</button>
+      <span style="font-size:0.72rem;font-family:var(--mono);color:${d.status ? 'var(--green)' : 'var(--text3)'}">
+        ${d.status ? '● ACTIVE' : '○ IDLE'}
+      </span>
+    </div>
+  </div>`;
+}
+
+function toggleDevice(di) {
+  const room = state.rooms[state.currentRoomIndex];
+  room.devices[di].status = !room.devices[di].status;
+  const d = room.devices[di];
+  showNotif(`${d.name} turned ${d.status ? 'ON' : 'OFF'}`, d.status ? 'success' : 'error');
+  renderRoomDetail();
+}
+
+function setDeviceProp(di, prop, val, valEl) {
+  const room = state.rooms[state.currentRoomIndex];
+  const d = room.devices[di];
+  d[prop] = parseFloat(val);
+  if (prop === 'brightness') valEl.textContent = val + '%';
+  else if (prop === 'speed') valEl.textContent = val + '/5';
+  else if (prop === 'temperature') valEl.textContent = val + '°C';
+}
+
+function setLock(di, lock) {
+  const room = state.rooms[state.currentRoomIndex];
+  room.devices[di].locked = lock;
+  showNotif(`Door ${lock ? 'locked' : 'unlocked'}`, lock ? 'error' : 'success');
+  renderRoomDetail();
+}
+
+function removeDevice(di) {
+  const room = state.rooms[state.currentRoomIndex];
+  const name = room.devices[di].name;
+  room.devices.splice(di, 1);
+  showNotif(`${name} removed`, 'success');
+  renderRoomDetail();
+  updateSidebar();
+}
+
+// ══════════════════════════════════
+// ADD DEVICE
+// ══════════════════════════════════
+function openAddDeviceModal() {
+  state.selectedDeviceType = -1;
+  document.querySelectorAll('.device-type-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('device-type-error').style.display = 'none';
+  openModal('modal-adddevice');
+}
+
+function selectDeviceType(type, el) {
+  state.selectedDeviceType = type;
+  document.querySelectorAll('.device-type-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('device-type-error').style.display = 'none';
+}
+
+function confirmAddDevice() {
+  if (state.selectedDeviceType < 0) { document.getElementById('device-type-error').style.display = ''; return; }
+  const room = state.rooms[state.currentRoomIndex];
+  if (room.devices.length >= 20) { showNotif('Maximum devices reached for this room', 'error'); return; }
+  const device = createDevice(state.selectedDeviceType);
+  room.devices.push(device);
+  closeModal('modal-adddevice');
+  renderRoomDetail();
+  updateSidebar();
+  showNotif(`${device.name} added to ${room.name}`, 'success');
+}
+
+// ══════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+let notifTimer;
+function showNotif(msg, type = 'success') {
+  const n = document.getElementById('notification');
+  const icon = document.getElementById('notif-icon');
+  const text = document.getElementById('notif-text');
+  n.className = `notification type-${type}`;
+  icon.textContent = type === 'success' ? '✓' : '✕';
+  text.textContent = msg;
+  setTimeout(() => n.classList.add('show'), 10);
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+// Add a demo user so testing is easy
+state.users.push({ username: 'admin', password: '1234' });
+</script>
+</body>
+</html>
