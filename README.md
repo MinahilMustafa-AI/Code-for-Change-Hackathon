@@ -44,10 +44,10 @@ Then run the program with ./smarthome on Linux or Mac, or smarthome.exe on Windo
 
 ## Project Structure
 
-    main.cpp           C++ console version
-    index.html         Web dashboard
-    docs/              Class diagram
-    README.md          Project description
+    smart_home_automation.cpp       C++ console version
+    smarthome_gui.html              Web dashboard
+    Diagram.drawio.png              Class diagram
+    README.md                       Project description
 
 ## Limitations and Future Work
 
